@@ -10,4 +10,21 @@
     <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
   </ItemGroup>
+
+  <!-- Картинки встраиваются в программу и работают на любом компьютере -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+  </ItemGroup>
+
+  <!-- Тестовые переводы для работы без сети копируются рядом с программой -->
+  <ItemGroup>
+    <None Update="transfers.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Тесты лежат в своей папке и собираются отдельным проектом -->
+  <ItemGroup>
+    <Compile Remove="SolanaLab.Tests/**" />
+    <None Remove="SolanaLab.Tests/**" />
+    <EmbeddedResource Remove="SolanaLab.Tests/**" />
+  </ItemGroup>
 </Project>

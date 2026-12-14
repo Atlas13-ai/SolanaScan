@@ -1,45 +1,99 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using System.Collections.Generic;
 using System.Net.Http;
+using System.IO;
 using System.Text.Json;
 
 namespace SolanaLab
 {
     public partial class MainWindow : Window
     {
+        private const int TransactionLimit = 3;
+
+        // Все источники хранятся как интерфейс: окну не важно, какая сеть выбрана.
+        private List<ITransactionSource> sources = new List<ITransactionSource>
+        {
+            new CHeliusSource(),
+            new CEthereumSource(),
+            new CTxtFileSource(System.IO.Path.Combine(AppContext.BaseDirectory, "transfers.txt"))
+        };
+
         private CTransferList transferList = new CTransferList();
-        private static readonly HttpClient client = new HttpClient();
-        private const string ApiKey = "dd273644-6537-4395-9817-2b5814727e03";
 
         public MainWindow()
         {
             InitializeComponent();
+
+            transferList.OnTransfersLoaded += TransferList_OnTransfersLoaded;
+
+            foreach (ITransactionSource source in sources)
+                SourceComboBox.Items.Add(source.Name);
+            SourceComboBox.SelectedIndex = 0;
+        }
+
+        private void SourceComboBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+        {
+            if (SourceComboBox.SelectedIndex < 0) return;
+            transferList.Source = sources[SourceComboBox.SelectedIndex];
+        }
+
+        // Список сам сообщает, что переводы отобраны, — окно только перерисовывает их.
+        private void TransferList_OnTransfersLoaded(List<CTransfer> transfers)
+        {
+            TransfersListBox.ItemsSource = null;
+            TransfersListBox.ItemsSource = transfers;
+            StatusText.Text = transfers.Count == 0
+                ? "Исходящих переводов не найдено"
+                : $"Найдено переводов: {transfers.Count}";
         }
 
         private async void WalletBox_KeyDown(object? sender, KeyEventArgs e)
         {
             if (e.Key != Key.Enter || WalletBox.IsReadOnly) return;
 
-            string address = WalletBox.Text ?? "";
-            TransferBox.Text = "";
+            string address = (WalletBox.Text ?? "").Trim();
+            TransfersListBox.ItemsSource = null;
+            DetailsBox.Text = "";
+            StatusText.Text = "";
             if (address == "") return;
 
             WalletBox.IsReadOnly = true;
+            SourceComboBox.IsEnabled = false;
+            StatusText.Text = $"Загрузка из {transferList.Source.Name}...";
             try
             {
-                string url = $"https://mainnet.helius-rpc.com/v0/addresses/{Uri.EscapeDataString(address)}/transactions";
-                string json = await client.GetStringAsync($"{url}?api-key={ApiKey}&limit=3");
-
-                transferList.LoadFromJson(json, address);
-                TransferBox.Text = string.Join("\n", transferList.GetAll());
+                await transferList.LoadAsync(address, TransactionLimit);
             }
-            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException)
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException or IOException or FormatException)
             {
-                TransferBox.Text = "";
+                StatusText.Text = $"Ошибка загрузки: {ex.Message}";
             }
             finally
             {
                 WalletBox.IsReadOnly = false;
+                SourceComboBox.IsEnabled = true;
+            }
+        }
+
+        private async void TransfersListBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+        {
+            if (TransfersListBox.SelectedItem is not CTransfer transfer)
+            {
+                DetailsBox.Text = "";
+                return;
+            }
+
+            DetailsBox.Text = "Загрузка подробностей...";
+            try
+            {
+                CTransaction? transaction = await transferList.GetDetail(transfer);
+                if (TransfersListBox.SelectedItem != transfer) return;
+                DetailsBox.Text = transaction?.GetDetails() ?? "Транзакция не найдена";
+            }
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException or IOException or FormatException)
+            {
+                DetailsBox.Text = $"Ошибка загрузки: {ex.Message}";
             }
         }
     }

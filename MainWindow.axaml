@@ -1,19 +1,38 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="SolanaLab.MainWindow"
-        Title="SolankaDlyaPanka" Width="720" Height="460">
-    <Grid RowDefinitions="Auto,*" Margin="8" RowSpacing="8">
-        <TextBox x:Name="WalletBox" KeyDown="WalletBox_KeyDown" />
-        <TextBox x:Name="TransferBox" Grid.Row="1" IsReadOnly="True"
-                 AcceptsReturn="True" TextWrapping="Wrap" Foreground="Black">
-            <TextBox.Styles>
-                <Style Selector="TextBox[IsReadOnly=True] /template/ Border#PART_BorderElement">
-                    <Setter Property="Background">
-                        <ImageBrush Source="file:///home/ff/Рабочий стол/факчиз.png"
-                                    Stretch="UniformToFill" AlignmentX="Right" AlignmentY="Bottom" />
-                    </Setter>
+        Title="SolankaDlyaPanka" Width="1150" Height="640">
+    <Grid RowDefinitions="Auto,*,Auto,140" Margin="8" RowSpacing="8">
+        <Grid ColumnDefinitions="170,*" ColumnSpacing="8">
+            <ComboBox x:Name="SourceComboBox" HorizontalAlignment="Stretch"
+                      SelectionChanged="SourceComboBox_SelectionChanged" />
+            <TextBox x:Name="WalletBox" Grid.Column="1" KeyDown="WalletBox_KeyDown"
+                     PlaceholderText="Адрес кошелька и Enter" />
+        </Grid>
+        <ListBox x:Name="TransfersListBox" Grid.Row="1" Foreground="Black"
+                 SelectionChanged="TransfersListBox_SelectionChanged">
+            <ListBox.Background>
+                <ImageBrush Source="avares://SolanaLab/Assets/cheese.png"
+                            Stretch="UniformToFill" AlignmentX="Right" AlignmentY="Bottom" />
+            </ListBox.Background>
+            <!-- Мягкая полупрозрачная подсветка вместо белой, чтобы сыр не перекрывался -->
+            <ListBox.Styles>
+                <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="#33D9A441" />
+                    <Setter Property="Foreground" Value="Black" />
                 </Style>
-            </TextBox.Styles>
-        </TextBox>
+                <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="#55D9A441" />
+                    <Setter Property="Foreground" Value="Black" />
+                </Style>
+                <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="#77D9A441" />
+                    <Setter Property="Foreground" Value="Black" />
+                </Style>
+            </ListBox.Styles>
+        </ListBox>
+        <TextBlock x:Name="StatusText" Grid.Row="2" />
+        <TextBox x:Name="DetailsBox" Grid.Row="3" IsReadOnly="True"
+                 AcceptsReturn="True" TextWrapping="Wrap" />
     </Grid>
 </Window>
