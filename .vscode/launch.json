@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "SolanaLab",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "Собрать SolanaLab",
+      "program": "${workspaceFolder}/bin/Debug/net10.0/SolanaLab",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "DOTNET_ROOT": "/home/ff/.dotnet",
+        "PATH": "/home/ff/.dotnet:${env:PATH}"
+      }
+    }
+  ]
+}

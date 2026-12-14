@@ -1,0 +1,13 @@
+{
+  "dotnet.projectSdkPath": "/home/ff/.dotnet/dotnet",
+  "dotnet.server.environmentVariables": {
+    "DOTNET_ROOT": "/home/ff/.dotnet"
+  },
+  "terminal.integrated.env.linux": {
+    "DOTNET_ROOT": "/home/ff/.dotnet",
+    "PATH": "/home/ff/.dotnet:${env:PATH}"
+  },
+  "omnisharp.dotNetCliPaths": [
+    "/home/ff/.dotnet"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Собрать SolanaLab",
+      "type": "process",
+      "command": "/home/ff/.dotnet/dotnet",
+      "args": ["build", "${workspaceFolder}/SolanaLab.csproj", "-c", "Debug"],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}
