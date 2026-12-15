@@ -5,6 +5,9 @@ namespace SolanaLab
 {
     public class CTransferList
     {
+        /// <summary>Сколько последних исходящих переводов показывать.</summary>
+        public const int MaxTransfers = 3;
+
         private List<CTransfer> transfers = new List<CTransfer>();
 
         // Работаем через интерфейс — список не знает, из какой сети приходят данные.
@@ -42,15 +45,17 @@ namespace SolanaLab
             transfers.Clear();
             foreach (CTransaction transaction in transactions)
             {
+                if (transfers.Count >= MaxTransfers) break;
                 if (transaction.TransactionError != null) continue;
 
                 foreach (CTransfer transfer in transaction.GetAllTransfers())
                 {
-                    if (transfer.IsOutgoing(address))
-                    {
-                        transfer.Signature = transaction.Signature;
-                        transfers.Add(transfer);
-                    }
+                    if (!transfer.IsOutgoing(address)) continue;
+
+                    transfer.Signature = transaction.Signature;
+                    transfers.Add(transfer);
+
+                    if (transfers.Count >= MaxTransfers) break;
                 }
             }
 

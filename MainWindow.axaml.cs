@@ -9,7 +9,8 @@ namespace SolanaLab
 {
     public partial class MainWindow : Window
     {
-        private const int TransactionLimit = 3;
+        // Берём транзакций с запасом, а 3 последних исходящих перевода отбирает CTransferList.
+        private const int TransactionLimit = 50;
 
         // Все источники хранятся как интерфейс: окну не важно, какая сеть выбрана.
         private List<ITransactionSource> sources = new List<ITransactionSource>
